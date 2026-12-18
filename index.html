@@ -44,7 +44,6 @@ body{margin:0;font-family:'Sarabun',sans-serif;color:var(--ink);background:var(-
 .err{background:#fff0f1;border:1px solid var(--r200);color:var(--r800);padding:12px 14px;border-radius:12px;margin-top:12px}
 .spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes s{to{transform:rotate(360deg)}}
-/* ผลลัพธ์ */
 .profile{display:flex;gap:16px;align-items:center}
 .avatar{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 26px 'Prompt';color:#fff;background:linear-gradient(135deg,var(--r800),var(--r600));box-shadow:0 6px 14px rgba(208,24,47,.3)}
 .profile h2{margin:0;font-family:'Prompt';font-size:20px}
@@ -116,7 +115,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
 
 <script>
 /* ===== ตั้งค่า ===== */
-const API_URL = 'วาง_URL_เว็บแอป_ที่ลงท้ายด้วย_/exec_ตรงนี้';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzc7DC2jNom5l7BinY1RJzWkS18QMkmmQWOhQY44ejC04JP2h_JXXuslUZ_H2YmjwUA-w/exec';
 const REQUIRE_NUMBER = false; // ต้องตรงกับ REQUIRE_NUMBER ใน Code.gs
 
 const SUBJECTS = [
@@ -174,12 +173,17 @@ async function search(){
   try {
     const q = new URLSearchParams({ action:'student', room, id, no });
     const res = await fetch(API_URL + '?' + q.toString());
-    const data = await res.json();
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); }
+    catch (_) { throw new Error('ระบบหลังบ้านตอบกลับผิดรูปแบบ กรุณาตรวจสอบว่าตั้งสิทธิ์เข้าถึงของเว็บแอปเป็น "ทุกคน" และ Deploy เวอร์ชันล่าสุดแล้ว'); }
     if (!data.ok) throw new Error(data.error || 'ไม่พบข้อมูล');
     render(data);
   } catch (e) {
     $('result').classList.add('hidden');
-    showErr(e.message === 'Failed to fetch' ? 'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่อีกครั้ง' : e.message);
+    showErr(e.message === 'Failed to fetch'
+      ? 'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่อีกครั้ง (หากยังไม่หาย ให้ครูตรวจสอบสิทธิ์เข้าถึงของเว็บแอปเป็น "ทุกคน")'
+      : e.message);
   } finally { btn.disabled = false; btn.textContent = 'ค้นหา'; }
 }
 function showErr(m){ const e = $('err'); e.textContent = m; e.classList.remove('hidden'); }
