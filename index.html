@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตรวจสอบคะแนนและการส่งงาน | ภาคเรียนที่ 2/2569</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --r900:#6b0a16; --r800:#8f1020; --r700:#b3122a; --r600:#d0182f; --r200:#f7c6cb; --r100:#fde8ea; --r50:#fff6f6;
+  --ink:#2b1215; --muted:#86666a; --line:#f0d6d9;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun',sans-serif;color:var(--ink);background:var(--r50);min-height:100vh;font-size:16px}
+.hero{position:relative;overflow:hidden;color:#fff;text-align:center;padding:48px 20px 96px;
+  background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.14),transparent 40%),
+             radial-gradient(circle at 85% 80%,rgba(255,255,255,.10),transparent 45%),
+             linear-gradient(135deg,var(--r900),var(--r700) 55%,var(--r600))}
+.hero::after{content:"";position:absolute;inset:auto -10% -60px -10%;height:120px;background:var(--r50);border-radius:50% 50% 0 0}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.18);padding:5px 14px;border-radius:999px;font-size:13px;letter-spacing:.3px;margin-bottom:14px}
+.hero h1{font-family:'Prompt';font-weight:700;font-size:clamp(24px,5vw,36px);margin:0 0 6px}
+.hero p{margin:0;opacity:.9}
+.wrap{max-width:760px;margin:-64px auto 40px;padding:0 16px;position:relative;z-index:2}
+.card{background:#fff;border-radius:22px;padding:22px;margin-bottom:18px;box-shadow:0 12px 32px rgba(143,16,32,.12);border:1px solid #fff}
+.step{display:flex;align-items:center;gap:10px;font-family:'Prompt';font-weight:600;font-size:17px;margin-bottom:14px}
+.step b{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--r700),var(--r600));color:#fff;display:grid;place-items:center;font-size:14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.choice{font:inherit;text-align:left;cursor:pointer;border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;transition:.2s;color:var(--ink)}
+.choice:hover{border-color:var(--r200);transform:translateY(-2px)}
+.choice.active{border-color:var(--r600);background:linear-gradient(135deg,#fff3f4,#ffe0e3);box-shadow:0 8px 18px rgba(208,24,47,.2)}
+.choice .ic{font-size:28px}.choice .t{font-family:'Prompt';font-weight:600;font-size:18px;margin-top:4px}
+.choice .s{color:var(--muted);font-size:14px}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{font:600 17px 'Prompt';cursor:pointer;padding:10px 26px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--r800);transition:.2s}
+.pill.active{background:linear-gradient(135deg,var(--r700),var(--r600));color:#fff;border-color:transparent;box-shadow:0 6px 14px rgba(208,24,47,.3)}
+.hidden{display:none!important}
+.field{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.field input{flex:1 1 180px;font:500 20px 'Prompt';padding:14px 16px;border-radius:14px;border:2px solid var(--line);outline:none;letter-spacing:1px;background:#fffafa}
+.field input:focus{border-color:var(--r600);box-shadow:0 0 0 4px rgba(208,24,47,.12)}
+.btn{width:100%;font:600 17px 'Prompt';cursor:pointer;border:0;border-radius:14px;padding:15px;color:#fff;background:linear-gradient(135deg,var(--r700),var(--r600));box-shadow:0 8px 18px rgba(208,24,47,.28);transition:.2s}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.err{background:#fff0f1;border:1px solid var(--r200);color:var(--r800);padding:12px 14px;border-radius:12px;margin-top:12px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+/* ผลลัพธ์ */
+.profile{display:flex;gap:16px;align-items:center}
+.avatar{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 26px 'Prompt';color:#fff;background:linear-gradient(135deg,var(--r800),var(--r600));box-shadow:0 6px 14px rgba(208,24,47,.3)}
+.profile h2{margin:0;font-family:'Prompt';font-size:20px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{background:var(--r100);color:var(--r800);padding:3px 12px;border-radius:999px;font-size:13.5px;font-weight:600}
+.scorebox{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:150px;height:150px;flex:none;margin:auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .num b{font:700 36px 'Prompt';color:var(--r700);line-height:1}.ring .num span{font-size:13px;color:var(--muted)}
+.bars{flex:1 1 260px}
+.bar{margin-bottom:14px}.bar .row{display:flex;justify-content:space-between;font-weight:600;font-size:15px;margin-bottom:5px}
+.bar .row em{font-style:normal;color:var(--muted);font-weight:500}
+.track{height:10px;background:var(--r100);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--r600),#ff6b6b);transition:width .9s cubic-bezier(.2,.8,.2,1);width:0}
+.goal{margin-top:14px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#fff1f2,#ffe3e6);border:1px dashed var(--r200);font-weight:600;color:var(--r800)}
+.h3{font-family:'Prompt';font-weight:600;font-size:17px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.h3::before{content:"";width:5px;height:20px;border-radius:4px;background:var(--r600)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--r50);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.tile b{display:block;font:700 24px 'Prompt';color:var(--r700)}.tile span{font-size:13px;color:var(--muted)}
+.tile.hl{background:linear-gradient(135deg,var(--r700),var(--r600));border:0}.tile.hl b,.tile.hl span{color:#fff}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.task{border-radius:14px;padding:12px;border:1.5px solid;display:flex;flex-direction:column;gap:2px}
+.task .n{font-weight:600;font-size:15px}.task .st{font-size:13.5px;font-weight:600}
+.sent{background:#e8f7ee;border-color:#b6e2c6;color:#14683a}
+.sick{background:#e6efff;border-color:#bcd2fb;color:#1d4fa8}
+.activity{background:#fff7d6;border-color:#f1e08a;color:#7a5d00}
+.late{background:#ffeedb;border-color:#f6c895;color:#9a4d00}
+.missing{background:#fde8ea;border-color:#f3b2ba;color:#a0121f}
+.notice{background:linear-gradient(135deg,var(--r800),var(--r600));color:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 12px 28px rgba(143,16,32,.25)}
+.notice h3{font:600 18px 'Prompt';margin:0 0 8px}.notice p{margin:0;white-space:pre-line;line-height:1.7}
+.again{background:#fff;color:var(--r700);border:2px solid var(--r200);box-shadow:none}
+footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
+@media(max-width:480px){.card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="tag">ภาคเรียนที่ 2 ปีการศึกษา 2569</div>
+  <h1>ตรวจสอบคะแนนและการส่งงาน</h1>
+  <p>เลือกวิชา · เลือกห้อง · กรอกรหัสนักเรียน</p>
+</header>
+
+<main class="wrap">
+  <section class="card" id="search">
+    <div class="step"><b>1</b> เลือกวิชา</div>
+    <div class="choices" id="subjects"></div>
+
+    <div id="roomBox" class="hidden" style="margin-top:20px">
+      <div class="step"><b>2</b> เลือกห้อง</div>
+      <div class="pills" id="rooms"></div>
+    </div>
+
+    <div id="idBox" class="hidden" style="margin-top:20px">
+      <div class="step"><b>3</b> กรอกรหัสนักเรียน</div>
+      <div class="field">
+        <input id="sid" inputmode="numeric" autocomplete="off" placeholder="เช่น 53384" maxlength="12">
+        <input id="sno" inputmode="numeric" autocomplete="off" placeholder="เลขที่" maxlength="3" class="hidden" style="flex:0 1 110px">
+      </div>
+      <button class="btn" id="go">ค้นหา</button>
+      <div class="err hidden" id="err"></div>
+    </div>
+  </section>
+
+  <div id="result" class="hidden"></div>
+</main>
+<footer>ระบบตรวจสอบคะแนนออนไลน์ · ข้อมูลจาก Google Sheets</footer>
+
+<script>
+/* ===== ตั้งค่า ===== */
+const API_URL = 'วาง_URL_เว็บแอป_ที่ลงท้ายด้วย_/exec_ตรงนี้';
+const REQUIRE_NUMBER = false; // ต้องตรงกับ REQUIRE_NUMBER ใน Code.gs
+
+const SUBJECTS = [
+  { id:'social',  name:'สังคมศึกษา',   icon:'🌏', rooms:['2/6','2/11'] },
+  { id:'history', name:'ประวัติศาสตร์', icon:'📜', rooms:['3/11','3/12'] }
+];
+
+/* ===== ตัวช่วย ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let subject = null, room = null;
+
+/* ===== เลือกวิชา/ห้อง ===== */
+$('subjects').innerHTML = SUBJECTS.map(s => `
+  <button class="choice" data-id="${s.id}">
+    <div class="ic">${s.icon}</div><div class="t">${s.name}</div>
+    <div class="s">ห้อง ${s.rooms.join(' · ')}</div>
+  </button>`).join('');
+
+function pickSubject(id){
+  subject = SUBJECTS.find(s => s.id === id); room = null;
+  document.querySelectorAll('.choice').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  $('rooms').innerHTML = subject.rooms.map(r => `<button class="pill" data-r="${r}">ม.${r}</button>`).join('');
+  $('roomBox').classList.remove('hidden'); $('idBox').classList.add('hidden');
+  $('result').classList.add('hidden');
+}
+function pickRoom(r){
+  room = r;
+  document.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b.dataset.r === r));
+  $('idBox').classList.remove('hidden');
+  try { localStorage.setItem('pref', JSON.stringify({s:subject.id, r})); } catch(e){}
+  $('sid').focus({preventScroll:true});
+}
+$('subjects').addEventListener('click', e => { const b = e.target.closest('.choice'); if(b) pickSubject(b.dataset.id); });
+$('rooms').addEventListener('click', e => { const b = e.target.closest('.pill'); if(b) pickRoom(b.dataset.r); });
+if (REQUIRE_NUMBER) $('sno').classList.remove('hidden');
+
+try { // จำวิชา/ห้องล่าสุด
+  const p = JSON.parse(localStorage.getItem('pref') || 'null');
+  if (p && SUBJECTS.some(s => s.id === p.s)) { pickSubject(p.s); if (subject.rooms.includes(p.r)) pickRoom(p.r); }
+} catch(e){}
+
+/* ===== ค้นหา ===== */
+$('go').addEventListener('click', search);
+['sid','sno'].forEach(i => $(i).addEventListener('keydown', e => { if(e.key === 'Enter') search(); }));
+
+async function search(){
+  const id = $('sid').value.trim(), no = $('sno').value.trim();
+  const err = $('err'); err.classList.add('hidden');
+  if (!room) return showErr('กรุณาเลือกวิชาและห้องก่อน');
+  if (!id) return showErr('กรุณากรอกรหัสนักเรียน');
+  if (REQUIRE_NUMBER && !no) return showErr('กรุณากรอกเลขที่');
+
+  const btn = $('go'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>กำลังค้นหา...';
+  try {
+    const q = new URLSearchParams({ action:'student', room, id, no });
+    const res = await fetch(API_URL + '?' + q.toString());
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'ไม่พบข้อมูล');
+    render(data);
+  } catch (e) {
+    $('result').classList.add('hidden');
+    showErr(e.message === 'Failed to fetch' ? 'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่อีกครั้ง' : e.message);
+  } finally { btn.disabled = false; btn.textContent = 'ค้นหา'; }
+}
+function showErr(m){ const e = $('err'); e.textContent = m; e.classList.remove('hidden'); }
+
+/* ===== แสดงผล ===== */
+function render(d){
+  const s = d.student;
+  const initial = (s.nick || s.name.replace(/^(ด\.ช\.|ด\.ญ\.|นาย|นางสาว|น\.ส\.)\s*/,'')).charAt(0) || '👤';
+  let html = `
+  <section class="card">
+    <div class="profile">
+      <div class="avatar">${esc(initial)}</div>
+      <div><h2>${esc(s.name)}</h2>
+        <div class="meta">
+          ${s.nick ? `<span class="badge">ชื่อเล่น ${esc(s.nick)}</span>` : ''}
+          <span class="badge">เลขที่ ${esc(s.no)}</span>
+          <span class="badge">ม.${esc(s.room)}</span>
+          <span class="badge">${esc(s.subject)}</span>
+          <span class="badge">รหัส ${esc(s.id)}</span>
+        </div></div>
+    </div>
+  </section>`;
+
+  if (d.scores) {
+    const sc = d.scores, total = parseFloat(sc.total) || 0, pct = Math.max(0, Math.min(100, total));
+    const C = 2 * Math.PI * 62, off = C * (1 - pct / 100);
+    const remain = parseFloat(sc.remain);
+    const goal = isNaN(remain) ? '' :
+      remain <= 0 ? `<div class="goal">🎉 คะแนนถึงเกณฑ์เกรด 4 แล้ว</div>`
+                  : `<div class="goal">🎯 ${esc(sc.remainLabel || 'เหลืออีกกี่คะแนนถึงเกรด 4')} : อีก ${esc(sc.remain)} คะแนน</div>`;
+    html += `
+    <section class="card">
+      <h3 class="h3">คะแนนรวม</h3>
+      <div class="scorebox">
+        <div class="ring">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="62" fill="none" stroke="#fde8ea" stroke-width="14"/>
+            <circle id="ringc" cx="75" cy="75" r="62" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round"
+              stroke-dasharray="${C}" stroke-dashoffset="${C}" style="transition:stroke-dashoffset 1s ease"/>
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f1020"/><stop offset="1" stop-color="#ff5a5f"/></linearGradient></defs>
+          </svg>
+          <div class="num"><b>${esc(sc.total || '0')}</b><span>จาก 100 คะแนน</span></div>
+        </div>
+        <div class="bars">
+          ${sc.items.map(i => {
+            const v = parseFloat(i.value), has = i.value !== '' && !isNaN(v);
+            const w = has && i.max ? Math.min(100, v / i.max * 100) : 0;
+            return `<div class="bar"><div class="row"><span>${esc(i.label)}</span>
+              <span>${has ? esc(i.value) : '<em>ยังไม่ประกาศ</em>'}${i.max ? ` <em>/ ${i.max}</em>` : ''}</span></div>
+              <div class="track"><div class="fill" data-w="${w}"></div></div></div>`;
+          }).join('')}
+        </div>
+      </div>
+      ${goal}
+    </section>`;
+    setTimeout(() => { const c = $('ringc'); if (c) c.style.strokeDashoffset = off; }, 80);
+  }
+
+  if (d.work) {
+    const w = d.work, order = {sent:1, sick:2, activity:3, late:4, missing:5};
+    html += `
+    <section class="card">
+      <h3 class="h3">การส่งงาน</h3>
+      <div class="tiles">
+        ${w.summary.map(t => `<div class="tile"><b>${esc(t.value || '-')}</b><span>${esc(t.label)}</span></div>`).join('')}
+        <div class="tile"><b>${esc(w.exam || '-')}</b><span>${esc(w.examLabel || 'คะแนนสอบ')}</span></div>
+        <div class="tile hl"><b>${esc(w.collect || '-')}</b><span>${esc(w.collectLabel || 'คะแนนเก็บ')}</span></div>
+      </div>
+      <div class="tasks">
+        ${w.tasks.map(t => `<div class="task ${order[t.status] ? t.status : 'missing'}">
+          <span class="n">${esc(t.label)}</span><span class="st">${esc(t.statusLabel)}</span></div>`).join('')}
+      </div>
+    </section>`;
+  }
+
+  if (d.notice) html += `<section class="notice"><h3>📢 ประกาศสำคัญ</h3><p>${esc(d.notice)}</p></section>`;
+  html += `<button class="btn again" style="margin-top:18px" onclick="again()">ค้นหาใหม่</button>`;
+
+  const box = $('result'); box.innerHTML = html; box.classList.remove('hidden');
+  setTimeout(() => document.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'), 80);
+  box.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+function again(){
+  $('result').classList.add('hidden'); $('sid').value = ''; $('sno').value = '';
+  window.scrollTo({ top:0, behavior:'smooth' }); $('sid').focus({preventScroll:true});
+}
+</script>
+</body>
+</html>
