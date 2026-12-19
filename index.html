@@ -44,7 +44,6 @@ body{margin:0;font-family:'Sarabun',sans-serif;color:var(--ink);background:var(-
 .err{background:#fff0f1;border:1px solid var(--r200);color:var(--r800);padding:12px 14px;border-radius:12px;margin-top:12px}
 .spin{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes s{to{transform:rotate(360deg)}}
-/* ผลลัพธ์ */
 .profile{display:flex;gap:16px;align-items:center}
 .avatar{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 26px 'Prompt';color:#fff;background:linear-gradient(135deg,var(--r800),var(--r600));box-shadow:0 6px 14px rgba(208,24,47,.3)}
 .profile h2{margin:0;font-family:'Prompt';font-size:20px}
@@ -52,7 +51,6 @@ body{margin:0;font-family:'Sarabun',sans-serif;color:var(--ink);background:var(-
 .badge{background:var(--r100);color:var(--r800);padding:3px 12px;border-radius:999px;font-size:13.5px;font-weight:600}
 .h3{font-family:'Prompt';font-weight:600;font-size:17px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
 .h3::before{content:"";width:5px;height:20px;border-radius:4px;background:var(--r600)}
-/* สรุปด้านบน */
 .sum{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media(min-width:640px){.sum{grid-template-columns:repeat(4,1fr)}}
 .tile{background:var(--r50);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
@@ -65,7 +63,6 @@ body{margin:0;font-family:'Sarabun',sans-serif;color:var(--ink);background:var(-
 .tile.wide b{color:#fff;font-size:38px}.tile.wide span{color:#ffe3e6;font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .chip{padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:600;border:1.5px solid}
-/* คะแนนรวม */
 .scorebox{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
 .ring{position:relative;width:150px;height:150px;flex:none;margin:auto}
 .ring svg{transform:rotate(-90deg)}
@@ -77,7 +74,6 @@ body{margin:0;font-family:'Sarabun',sans-serif;color:var(--ink);background:var(-
 .track{height:10px;background:var(--r100);border-radius:99px;overflow:hidden}
 .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--r600),#ff6b6b);transition:width .9s cubic-bezier(.2,.8,.2,1);width:0}
 .goal{margin-top:14px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#fff1f2,#ffe3e6);border:1px dashed var(--r200);font-weight:600;color:var(--r800)}
-/* ช่องส่งงาน */
 .tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .task{border-radius:14px;padding:12px;border:1.5px solid;display:flex;flex-direction:column;gap:2px}
 .task .n{font-weight:600;font-size:15px}.task .st{font-size:13.5px;font-weight:600}
@@ -130,8 +126,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding-bottom:30px}
 /* ===== ตั้งค่า ===== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzc7DC2jNom5l7BinY1RJzWkS18QMkmmQWOhQY44ejC04JP2h_JXXuslUZ_H2YmjwUA-w/exec';
 const REQUIRE_NUMBER = false;   // ต้องตรงกับ REQUIRE_NUMBER ใน Code.gs
-const TIMEOUT_MS = 20000;       // รอสูงสุดต่อครั้ง
-const MAX_TRIES = 3;            // ลองใหม่อัตโนมัติ
+const TIMEOUT_MS = 20000;
+const MAX_TRIES = 3;
 
 const SUBJECTS = [
   { id:'social',  name:'สังคมศึกษา',   icon:'🌏', rooms:['2/6','2/11'] },
@@ -171,7 +167,7 @@ $('subjects').addEventListener('click', e => { const b = e.target.closest('.choi
 $('rooms').addEventListener('click', e => { const b = e.target.closest('.pill'); if(b) pickRoom(b.dataset.r); });
 if (REQUIRE_NUMBER) $('sno').classList.remove('hidden');
 
-try { // จำวิชา/ห้องล่าสุด
+try {
   const p = JSON.parse(localStorage.getItem('pref') || 'null');
   if (p && SUBJECTS.some(s => s.id === p.s)) { pickSubject(p.s); if (subject.rooms.includes(p.r)) pickRoom(p.r); }
 } catch(e){}
@@ -218,13 +214,13 @@ async function search(){
   busy = true; btn.disabled = true; btn.innerHTML = '<span class="spin"></span>กำลังค้นหา...';
   try {
     const data = await callApi({ action:'student', room, id, no });
-    if (mine !== seq) return;                       // ผู้ใช้เปลี่ยนห้อง/ค้นหาใหม่ระหว่างรอ
-    if (!data || !data.ok) throw new Error((data && data.error) || 'ไม่พบข้อมูล');
+    if (mine !== seq) return;
+    if (!data || !data.ok) { const er = new Error((data && data.error) || 'ไม่พบข้อมูล'); er.plain = true; throw er; }
     render(data);
   } catch (e) {
     if (mine !== seq) return;
     $('result').classList.add('hidden');
-    showErr(['FORMAT','AbortError','TypeError'].includes(e.message) || ['AbortError','TypeError'].includes(e.name) ? friendly(e) : e.message);
+    showErr(e.plain ? e.message : friendly(e));
   } finally { busy = false; btn.disabled = false; btn.textContent = 'ค้นหา'; }
 }
 function showErr(m){ const e = $('err'); e.textContent = m; e.classList.remove('hidden'); }
@@ -249,13 +245,14 @@ function render(d){
     </div>
   </section>`;
 
-  /* --- 1) สรุปด้านบน --- */
+  /* 1) สรุปด้านบน */
   if (d.work) {
-    const m = d.work.summary || {}, c = d.work.counts || {};
+    const m = (d.work.summary && !Array.isArray(d.work.summary)) ? d.work.summary : {};
+    const c = d.work.counts || {};
     const chips = [
-      [c.sick,     'ลาป่วย',   'sick'],
-      [c.activity, 'กิจกรรม',  'activity'],
-      [c.late,     'ส่งช้า',   'late']
+      [c.sick,     'ลาป่วย',  'sick'],
+      [c.activity, 'กิจกรรม', 'activity'],
+      [c.late,     'ส่งช้า',  'late']
     ].filter(x => x[0] > 0).map(x => `<span class="chip ${x[2]}">${x[1]} ${x[0]} งาน</span>`).join('');
     html += `
     <section class="card">
@@ -271,7 +268,7 @@ function render(d){
     </section>`;
   }
 
-  /* --- 2) คะแนนรวม --- */
+  /* 2) คะแนนรวม */
   if (d.scores) {
     const sc = d.scores, items = sc.items || [];
     const total = parseFloat(sc.total) || 0, pct = Math.max(0, Math.min(100, total));
@@ -308,10 +305,10 @@ function render(d){
     setTimeout(() => { const c = $('ringc'); if (c) c.style.strokeDashoffset = off; }, 80);
   }
 
-  /* --- 3) ประกาศสำคัญ --- */
+  /* 3) ประกาศสำคัญ */
   if (d.notice) html += `<section class="notice"><h3>📢 ประกาศสำคัญ</h3><p>${esc(d.notice)}</p></section>`;
 
-  /* --- 4) ช่องการส่งงาน (ล่างสุด) --- */
+  /* 4) ช่องการส่งงาน (ล่างสุด) */
   if (d.work) {
     const tasks = d.work.tasks || [], known = ['sent','sick','activity','late','missing'];
     html += `
